@@ -294,7 +294,7 @@ function VistaSala(props: {
         </div>
         <div className="centro-sala">
           <ListaPartidas sala={sala} uid={uid} partidas={partidas} alInvitar={(x) => setHoja({ partida: x })} />
-          <Catalogo sala={sala} uid={uid} />
+          <Catalogo sala={sala} uid={uid} plegado={partidas.some((x) => x.estado === "invitando" || x.estado === "jugando")} />
           <details className="panel plegable-retos">
             <summary>
               <h2>🏆 {t.retosPlegados}</h2>
@@ -485,8 +485,21 @@ function Miembros({ sala, uid, rivales, partidas }: { sala: TSala; uid: string; 
   );
 }
 
-function Catalogo({ sala, uid }: { sala: TSala; uid: string }) {
+/** Pide abrir el catálogo (por ejemplo, desde el botón «Juegos» de la barra del celular). */
+export const VER_JUEGOS = "lobby:ver-juegos";
+
+/**
+ * Juegos para crear una partida. Mientras ya hay una partida en marcha o preparándose, se pliega
+ * en una sola línea («Jugar otra cosa»), para que lo importante sea esa partida.
+ */
+function Catalogo({ sala, uid, plegado }: { sala: TSala; uid: string; plegado: boolean }) {
   const { t, idioma } = useIdioma();
+  const [abierto, setAbierto] = useState(false);
+  useEffect(() => {
+    const abrir = () => setAbierto(true);
+    window.addEventListener(VER_JUEGOS, abrir);
+    return () => window.removeEventListener(VER_JUEGOS, abrir);
+  }, []);
   const grupos = (["listo", "prueba", "pronto"] as Categoria[]).filter((c) => JUEGOS.some((j) => j.categoria === c));
   const [elegido, setElegido] = useState<Juego | null>(null);
   const [pronto, setPronto] = useState<Juego | null>(null);
@@ -496,6 +509,22 @@ function Catalogo({ sala, uid }: { sala: TSala; uid: string }) {
     return (
       <section id="catalogo" className="panel catalogo" aria-label={t.nuevaPartidaDe(elegido.nombre)}>
         <CrearPartida juego={elegido} sala={sala} uid={uid} alCerrar={() => setElegido(null)} />
+      </section>
+    );
+  }
+
+  if (plegado && !abierto) {
+    return (
+      <section id="catalogo" className="panel catalogo plegado">
+        <button className="catalogo-abrir" onClick={() => setAbierto(true)} aria-expanded={false}>
+          <span className="catalogo-iconos" aria-hidden="true">
+            {JUEGOS.filter((j) => j.categoria !== "pronto").map((j) => (
+              <IconoJuego key={j.id} id={j.id} tam={26} />
+            ))}
+          </span>
+          <span>{t.jugarOtraCosa}</span>
+          <span aria-hidden="true">▾</span>
+        </button>
       </section>
     );
   }
@@ -635,7 +664,12 @@ function Chat(props: { codigo: string; uid: string; nombre: string; mensajes: Me
       {/* Celular: barra fija abajo (juegos, chat, invitar) en lugar de botones flotantes que tapaban contenido. */}
       {celular && !abierto && (
         <nav className="barra-sala" aria-label={t.sala}>
-          <button onClick={() => document.getElementById("catalogo")?.scrollIntoView({ behavior: "smooth", block: "start" })}>
+          <button
+            onClick={() => {
+              window.dispatchEvent(new Event(VER_JUEGOS));
+              window.setTimeout(() => document.getElementById("catalogo")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+            }}
+          >
             <span aria-hidden="true">🎲</span>
             {t.juegos}
           </button>

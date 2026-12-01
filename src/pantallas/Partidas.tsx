@@ -408,39 +408,55 @@ function TarjetaPartida({ sala, uid, p, conectado, nombreMio, avatarDe, alInvita
         </div>
       )}
 
-      {!jugando && yo?.respuesta === "acepta" && (
-        <div className="botones">
-          <button className={yo.listo ? "secundario" : "primario"} onClick={() => marcarListo(sala, p.id, uid, !yo.listo)}>
-            {yo.listo ? t.yaNoListo : t.estoyListo}
-          </button>
-          {!soyCreador && (
-            <button className="enlace" onClick={() => responder(sala, p.id, uid, "rechaza", yo.rol)}>
-              {t.salirme}
-            </button>
-          )}
-        </div>
-      )}
-
-      {!jugando && juego && puedeInvitar && (
-        <div className="botones invitar-partida">
-          <button className={soyCreador && p.porEnlace ? "primario" : "secundario"} onClick={invitar.abrir}>
-            ➕ {t.invitarAPartidaCorto}
-          </button>
-        </div>
-      )}
-
       {!jugando && conEquipos && <Equipos sala={sala} p={p} editable={soyCreador} />}
 
-      {!jugando && soyCreador && juego && (
+      {/*
+        Una sola acción principal, según el momento:
+        - quien organiza: «Lanzar» si ya se puede; si no, «Invitar» (y por qué falta gente);
+        - quien está dentro: «Estoy listo»; ya listo, solo espera a que se lance.
+        Lo secundario (ya no estoy listo, salirme, cancelar) va como enlaces pequeños debajo.
+      */}
+      {!jugando && juego && (soyCreador || yo?.respuesta === "acepta") && (
         <div className="lanzar">
-          <p className={prep.puede ? "listo-texto" : "suave"}>{textoMotivo(prep.motivo, t)}</p>
+          {soyCreador && <p className={prep.puede ? "listo-texto" : "suave"}>{textoMotivo(prep.motivo, t)}</p>}
+          {!soyCreador && yo?.listo && <p className="listo-texto">{t.listoEsperando(creador)}</p>}
           <div className="botones">
-            <button className="primario" disabled={!prep.puede && !prep.forzable} onClick={() => lanzar(sala, p, juego)}>
-              {prep.forzable ? t.empezarIgual : t.lanzar}
-            </button>
-            <button className="secundario" onClick={() => cancelar(sala, p.id)}>
-              {t.cancelarPartida}
-            </button>
+            {soyCreador && (prep.puede || prep.forzable) ? (
+              <button className="primario" onClick={() => lanzar(sala, p, juego)}>
+                {prep.forzable && !prep.puede ? t.empezarIgual : t.lanzar}
+              </button>
+            ) : soyCreador && puedeInvitar ? (
+              <button className="primario" onClick={invitar.abrir}>
+                ➕ {t.invitarAPartidaCorto}
+              </button>
+            ) : null}
+            {!soyCreador && yo && !yo.listo && (
+              <button className="primario" onClick={() => marcarListo(sala, p.id, uid, true)}>
+                {t.estoyListo}
+              </button>
+            )}
+            {!soyCreador && puedeInvitar && (
+              <button className="secundario" onClick={invitar.abrir}>
+                ➕ {t.invitarAPartidaCorto}
+              </button>
+            )}
+          </div>
+          <div className="enlaces-partida">
+            {!soyCreador && yo?.respuesta === "acepta" && yo.listo && (
+              <button className="enlace chico" onClick={() => marcarListo(sala, p.id, uid, false)}>
+                {t.yaNoListo}
+              </button>
+            )}
+            {!soyCreador && yo?.respuesta === "acepta" && (
+              <button className="enlace chico" onClick={() => responder(sala, p.id, uid, "rechaza", yo.rol)}>
+                {t.salirme}
+              </button>
+            )}
+            {soyCreador && (
+              <button className="enlace chico" onClick={() => window.confirm(t.cancelarPartidaConfirmar) && cancelar(sala, p.id)}>
+                {t.cancelarPartida}
+              </button>
+            )}
           </div>
         </div>
       )}
@@ -597,8 +613,9 @@ function Mesa(props: {
                 {alInvitar ? "+" : ""}
               </span>
             </span>
-            <span className="asiento-nombre">{alInvitar ? t.asientoInvitar : t.asientoLibre}</span>
-            <span className="asiento-estado">{falta ? t.asientoFalta : t.asientoOpcional}</span>
+            {/* Solo los que faltan para poder empezar llevan texto; los opcionales, solo el «+». */}
+            {falta && <span className="asiento-nombre">{alInvitar ? t.asientoInvitar : t.asientoLibre}</span>}
+            {falta && <span className="asiento-estado">{t.asientoFalta}</span>}
           </>
         );
         return (
