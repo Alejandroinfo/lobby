@@ -792,7 +792,7 @@ button.chico { padding: 0.25rem 0.6rem; font-size: 0.8rem; }
   .inicio { max-width: 1100px; }
   .inicio-cuerpo { grid-template-columns: minmax(0, 1.65fr) minmax(300px, 1fr); align-items: start; }
 }
-@media (min-width: 1000px) { .inicio-principal .juegos-rapidos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1000px) { .inicio-principal .juegos-rapidos { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); } }
 .inicio-cuerpo .amigos-inicio, .inicio-cuerpo .amigos-inicio .panel { margin: 0; }
 
 /* El juego se abre solo al empezar la partida */
@@ -924,3 +924,19 @@ button.chico { padding: 0.25rem 0.6rem; font-size: 0.8rem; }
 .catalogo-iconos { display: inline-flex; }
 .catalogo-iconos .icono-juego + .icono-juego { margin-left: -6px; }
 .catalogo-abrir:hover { background: color-mix(in srgb, var(--acento) 6%, transparent); }
+
+/* Inicio más limpio */
+.saludo-nombre { font: inherit; color: inherit; padding: 0; }
+.saludo-nombre span { font-size: 0.8em; opacity: 0.6; }
+.aviso-privacidad summary { cursor: pointer; color: var(--tinta-suave); }
+.aviso-privacidad p { margin: 0.4rem 0 0; }
+.amigos.amigos-vacio > summary { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 0.6rem; text-align: left; }
+.amigos.amigos-vacio > summary h2 { grid-column: 1; text-align: left; }
+.amigos.amigos-vacio > summary > span { grid-column: 1; }
+.amigos.amigos-vacio > summary::after { grid-column: 2; grid-row: 1 / span 2; }
+/* Celular: los juegos como filas (icono a la izquierda), sin huecos. */
+@media (max-width: 640px) {
+  .inicio .juegos-rapidos { grid-template-columns: 1fr; }
+  .inicio .juego-rapido { display: grid; grid-template-columns: auto 1fr; column-gap: 0.8rem; align-items: center; }
+  .inicio .juego-rapido .icono-juego { grid-row: span 3; margin: 0; }
+}

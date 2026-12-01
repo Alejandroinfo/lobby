@@ -547,7 +547,7 @@ function Catalogo({ sala, uid, plegado }: { sala: TSala; uid: string; plegado: b
                     {cat === "prueba" && <span className="insignia prueba">{t.enPrueba}</span>}
                   </span>
                   <span className="datos">
-                    {t.jugadores(j.jugadores.min, j.jugadores.max)} · {textosJuego(j, idioma).duracion}
+                    {[t.jugadores(j.jugadores.min, j.jugadores.max), textosJuego(j, idioma).duracion].filter(Boolean).join(" · ")}
                     <span className="ver-info" aria-hidden="true"> ⓘ</span>
                   </span>
                 </button>

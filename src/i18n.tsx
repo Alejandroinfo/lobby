@@ -19,6 +19,8 @@ const es = {
   comoTeLlamamos: "¿Cómo te llamamos?",
   nombrePlaceholder: "Tu nombre o apodo",
   errorNombre: "Escribe un nombre para que tus amigos te reconozcan.",
+  avisoPrivacidadCorto: "No necesitas cuenta · Qué guardamos",
+  amigosVacioResumen: "Agrega a alguien con su código para verlo conectado e invitarlo",
   avisoPrivacidad:
     "No necesitas cuenta. Guardamos el nombre que elijas, los mensajes del chat de tu sala, los resultados y encuestas de tus partidas y el país desde el que te conectas (nunca la dirección IP). Las estadísticas de visitas son anónimas y sin cookies.",
   continuar: "Continuar",
@@ -570,6 +572,8 @@ const en: Textos = {
   comoTeLlamamos: "What should we call you?",
   nombrePlaceholder: "Your name or nickname",
   errorNombre: "Type a name so your friends recognize you.",
+  avisoPrivacidadCorto: "No account needed · What we store",
+  amigosVacioResumen: "Add someone with their code to see when they're online and invite them",
   avisoPrivacidad:
     "No account needed. We store the name you choose, your room's chat messages, the results and surveys of your games, and the country you connect from (never your IP address). Visit statistics are anonymous and cookie-free.",
   continuar: "Continue",

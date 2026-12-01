@@ -396,6 +396,18 @@ export function PanelAmigos({ sala }: { sala?: { codigo: string; nombre: string;
       </p>
     </>
   );
+  // Sin amigos ni solicitudes (en el inicio): una sola línea que se abre para agregar con un código.
+  if (!sala && amigos.length === 0 && (s.solicitudes ?? []).length === 0) {
+    return (
+      <details className="panel amigos plegable amigos-vacio" aria-labelledby="t-amigos">
+        <summary>
+          <h2 id="t-amigos">{t.amigos}</h2>
+          <span className="suave chico-texto">{t.amigosVacioResumen}</span>
+        </summary>
+        {cuerpo}
+      </details>
+    );
+  }
   // En la sala, en el celular, Amigos va plegado al final: lo primero son las partidas.
   if (sala && celular) {
     return (

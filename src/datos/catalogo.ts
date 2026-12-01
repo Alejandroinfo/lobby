@@ -114,7 +114,7 @@ export const JUEGOS: Juego[] = [
     descripcion: "Tu casa se fue flotando entre las estrellas: deduce su órbita y lanza el ancla antes que tu vecino. Con 4, en equipos de dos.",
     categoria: "listo",
     jugadores: { min: 2, max: 4 },
-    duracion: "Por medir",
+    duracion: "", // sin medir todavía: no se muestra (poner la mediana del panel cuando haya partidas)
     espectadores: true,
     // Los modos que el juego ofrece ahora (MODOS_DISPONIBLES en src/game/orbitas.ts del repositorio Astrolabe):
     // normal y extendido quedaron ocultos mientras se prueba el mazo nuevo.
@@ -126,7 +126,7 @@ export const JUEGOS: Juego[] = [
     ],
     en: {
       descripcion: "Your house floated off among the stars: deduce its orbit and drop the anchor before your neighbor. With 4, in teams of two.",
-      duracion: "Not measured yet",
+      duracion: "",
       variantes: { corto: "Short (3 stops)", tutorial: "Tutorial (1 stop)" },
       preguntas: {
         "bitacora-clara": "Was the logbook by stops easy to understand?",

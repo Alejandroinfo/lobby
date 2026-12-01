@@ -49,7 +49,10 @@ export function FormNombre({ inicial, boton, alGuardar }: Props) {
       <button type="submit" className="primario">
         {boton}
       </button>
-      <p className="aviso">{t.avisoPrivacidad}</p>
+      <details className="aviso aviso-privacidad">
+        <summary>{t.avisoPrivacidadCorto}</summary>
+        <p>{t.avisoPrivacidad}</p>
+      </details>
     </form>
   );
 }

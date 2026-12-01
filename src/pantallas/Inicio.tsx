@@ -14,7 +14,6 @@ import { InstalarApp } from "./InstalarApp";
 import { PartidasEnCurso, TarjetaAvisos } from "./EnCurso";
 import { Perfil } from "./Perfil";
 import { PanelAmigos } from "./Amigos";
-import { rangoDe } from "./Carrera";
 import { AvatarCirculo } from "./PaginaPerfil";
 import { avatarPorDefecto } from "../firebase/perfil";
 import type { Perfil as TPerfil } from "../firebase/tipos";
@@ -128,7 +127,6 @@ export function Inicio({ uid, usuario, nombre, setNombre, perfil }: Props) {
   };
 
   const avatar = perfil?.avatar ?? avatarPorDefecto(uid);
-  const rango = t.rangos[rangoDe(perfil?.carrera?.partidas ?? 0).indice];
 
   return (
     <main className="inicio">
@@ -139,10 +137,11 @@ export function Inicio({ uid, usuario, nombre, setNombre, perfil }: Props) {
           <AvatarCirculo avatar={avatar} tam="sm" />
         </button>
       </header>
+      {/* El rango está en tu perfil; aquí solo el saludo, y tu nombre se cambia tocándolo. */}
       <p className="saludo">
-        {t.hola} <strong>{nombre}</strong> · <span className="suave">{rango}</span>{" "}
-        <button type="button" className="enlace chico-texto" onClick={() => setEditando(true)}>
-          {t.cambiarNombre}
+        {t.hola}{" "}
+        <button type="button" className="enlace saludo-nombre" onClick={() => setEditando(true)} title={t.cambiarNombre} aria-label={`${nombre} · ${t.cambiarNombre}`}>
+          <strong>{nombre}</strong> <span aria-hidden="true">✏️</span>
         </button>
       </p>
       <TarjetaAvisos uid={uid} />
@@ -167,7 +166,7 @@ export function Inicio({ uid, usuario, nombre, setNombre, perfil }: Props) {
                     <span className="suave chico-texto">
                       {creando === j.id
                         ? t.creandoPartida
-                        : `${t.jugadores(j.jugadores.min, j.jugadores.max)} · ${textosJuego(j, idioma).duracion}`}
+                        : [t.jugadores(j.jugadores.min, j.jugadores.max), textosJuego(j, idioma).duracion].filter(Boolean).join(" · ")}
                     </span>
                     {j.categoria === "prueba" && <span className="insignia prueba">{t.enPrueba}</span>}
                   </button>
