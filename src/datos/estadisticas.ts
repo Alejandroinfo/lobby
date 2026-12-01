@@ -55,8 +55,11 @@ export function minutos(p: Partida): number | null {
   return (fin - ini) / 60_000;
 }
 
+/** Partidas sin versión de reglas registrada (el panel lo muestra en el idioma elegido). */
+export const SIN_VERSION = "—";
+
 export function versionDe(p: PartidaPanel, resultados: ResultadoPanel[]): string {
-  return resultados.find((r) => r.partida === p.id && r.version)?.version ?? "sin versión";
+  return resultados.find((r) => r.partida === p.id && r.version)?.version ?? SIN_VERSION;
 }
 
 export function contar<T extends string>(valores: (T | null | undefined)[]): [T, number][] {

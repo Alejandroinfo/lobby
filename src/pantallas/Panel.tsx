@@ -18,6 +18,7 @@ import {
   resumenRetos,
   resumen,
   victoriasPorAsiento,
+  SIN_VERSION,
   type DatosPanel,
   type EncuestaPanel,
   type MarcaPanel,
@@ -27,6 +28,8 @@ import {
 import type { Perfil } from "../firebase/tipos";
 import { guardarConGoogle, type Usuario } from "../hooks/useUsuario";
 import { irA } from "../navegacion";
+import { textosJuego, useIdioma } from "../i18n";
+import { textosPanel } from "../textosPanel";
 
 type Periodo = "7" | "30" | "todo";
 
@@ -74,15 +77,7 @@ function filtrar(d: DatosPanel, juego: string, periodo: Periodo): DatosPanel {
 }
 
 const n1 = (x: number | null) => (x === null ? "—" : x.toFixed(1));
-const ETIQUETAS: Record<string, string> = {
-  corta: "Corta", justa: "Justa", larga: "Larga",
-  "menos-13": "Menos de 13", "13-17": "13–17", "18-24": "18–24", "25-34": "25–34", "35-44": "35–44", "45-mas": "45 o más", "no-dice": "Prefiere no decir",
-  amigo: "Un amigo", convencion: "Convención", redes: "Redes", otro: "Otro",
-  casual: "De vez en cuando", frecuente: "Seguido", "muy-frecuente": "Muchísimo",
-  estratega: "Estratega", social: "Social", competitivo: "Competitivo", "sin-dato": "Sin responder",
-  si: "Sí", no: "No",
-};
-const et = (k: string) => ETIQUETAS[k] ?? k;
+// Las etiquetas de las respuestas del perfil y de las encuestas están en textosPanel (español e inglés).
 
 export function Panel({ usuario }: { usuario: Usuario }) {
   const [datos, setDatos] = useState<DatosPanel | null>(null);
@@ -90,6 +85,9 @@ export function Panel({ usuario }: { usuario: Usuario }) {
   const [juego, setJuego] = useState("todos");
   const [periodo, setPeriodo] = useState<Periodo>("todo");
   const [entrando, setEntrando] = useState(false);
+  const { idioma } = useIdioma();
+  const x = textosPanel(idioma);
+  const et = (k: string) => x.etiquetas[k] ?? k;
 
   useEffect(() => {
     setError("");
@@ -108,11 +106,11 @@ export function Panel({ usuario }: { usuario: Usuario }) {
     return (
       <main className="centro">
         <div className="tarjeta" style={{ maxWidth: 480 }}>
-          <h2>Panel de playtest</h2>
+          <h2>{x.titulo}</h2>
           <p className="suave">
             {usuario.anonimo
-              ? "Solo lo puede ver el dueño del lobby. Entra con tu cuenta de Google para verlo."
-              : `La cuenta ${usuario.email ?? ""} no tiene acceso al panel.`}
+              ? x.soloDueno
+              : x.sinAcceso(usuario.email ?? "")}
           </p>
           <div className="botones">
             {usuario.anonimo && (
@@ -124,19 +122,19 @@ export function Panel({ usuario }: { usuario: Usuario }) {
                   guardarConGoogle().catch(() => setEntrando(false));
                 }}
               >
-                Entrar con Google
+                {x.entrarGoogle}
               </button>
             )}
             <button className="secundario" onClick={() => irA({ pantalla: "inicio" })}>
-              Volver al inicio
+              {x.volverInicio}
             </button>
           </div>
         </div>
       </main>
     );
   }
-  if (error) return <main className="centro"><p className="error">No se pudieron cargar los datos. Recarga la página.</p></main>;
-  if (!datos || !vista) return <main className="centro"><p className="suave">Cargando datos de playtest…</p></main>;
+  if (error) return <main className="centro"><p className="error">{x.errorCarga}</p></main>;
+  if (!datos || !vista) return <main className="centro"><p className="suave">{x.cargando}</p></main>;
 
   const r = resumen(vista);
   const habs = habilidades(vista);
@@ -157,52 +155,51 @@ export function Panel({ usuario }: { usuario: Usuario }) {
     <main className="panel-playtest">
       <header className="cabecera">
         <div>
-          <p className="etiqueta">Playtesting</p>
-          <h1>Panel de playtest</h1>
+          <p className="etiqueta">{x.etiqueta}</p>
+          <h1>{x.titulo}</h1>
         </div>
         <div className="acciones">
-          <button className="secundario" onClick={() => descargar(`partidas-${sufijo}.csv`, csvPartidas(vista))}>Partidas (CSV)</button>
-          <button className="secundario" onClick={() => descargar(`encuestas-${sufijo}.csv`, csvEncuestas(vista))}>Encuestas (CSV)</button>
-          <button className="secundario" onClick={() => irA({ pantalla: "inicio" })}>Inicio</button>
+          <button className="secundario" onClick={() => descargar(`partidas-${sufijo}.csv`, csvPartidas(vista))}>{x.partidasCsv}</button>
+          <button className="secundario" onClick={() => descargar(`encuestas-${sufijo}.csv`, csvEncuestas(vista))}>{x.encuestasCsv}</button>
+          <button className="secundario" onClick={() => irA({ pantalla: "inicio" })}>{x.inicio}</button>
         </div>
       </header>
 
       <PanelReportes />
       <ReabrirSala />
 
-      <div className="filtros" role="group" aria-label="Filtros">
-        <div className="segmentado" role="radiogroup" aria-label="Juego">
-          {[{ id: "todos", nombre: "Todos" }, ...JUEGOS].map((j) => (
+      <div className="filtros" role="group" aria-label={x.filtros}>
+        <div className="segmentado" role="radiogroup" aria-label={x.juego}>
+          {[{ id: "todos", nombre: x.todos }, ...JUEGOS].map((j) => (
             <button key={j.id} role="radio" aria-checked={juego === j.id} onClick={() => setJuego(j.id)}>{j.nombre}</button>
           ))}
         </div>
-        <div className="segmentado" role="radiogroup" aria-label="Período">
-          {([["7", "7 días"], ["30", "30 días"], ["todo", "Todo"]] as [Periodo, string][]).map(([v, t]) => (
-            <button key={v} role="radio" aria-checked={periodo === v} onClick={() => setPeriodo(v)}>{t}</button>
+        <div className="segmentado" role="radiogroup" aria-label={x.periodo}>
+          {([["7", x.dias(7)], ["30", x.dias(30)], ["todo", x.todo]] as [Periodo, string][]).map(([v, texto]) => (
+            <button key={v} role="radio" aria-checked={periodo === v} onClick={() => setPeriodo(v)}>{texto}</button>
           ))}
         </div>
       </div>
 
-      <section className="tiles" aria-label="Resumen">
-        <Tile valor={String(r.partidas)} rotulo="partidas terminadas" />
-        <Tile valor={r.minutosMediana === null ? "—" : `${Math.round(r.minutosMediana)} min`} rotulo="duración real (mediana)" />
-        <Tile valor={n1(r.diversion)} rotulo="diversión media (1–5)" />
-        <Tile valor={n1(r.claridad)} rotulo="claridad media (1–5)" />
-        <Tile valor={String(r.personas)} rotulo={`personas · ${r.paises} ${r.paises === 1 ? "país" : "países"}`} />
-        <Tile valor={String(r.encuestas)} rotulo="encuestas respondidas" />
+      <section className="tiles" aria-label={x.resumen}>
+        <Tile valor={String(r.partidas)} rotulo={x.tPartidas} />
+        <Tile valor={r.minutosMediana === null ? "—" : `${Math.round(r.minutosMediana)} min`} rotulo={x.tDuracion} />
+        <Tile valor={n1(r.diversion)} rotulo={x.tDiversion} />
+        <Tile valor={n1(r.claridad)} rotulo={x.tClaridad} />
+        <Tile valor={String(r.personas)} rotulo={x.tPersonas(r.paises)} />
+        <Tile valor={String(r.encuestas)} rotulo={x.tEncuestas} />
       </section>
 
       {(habs.length > 0 || rr.intentos > 0) && (
         <div className="rejilla-panel">
           {habs.length > 0 && (
             <section className="panel ancho">
-              <h2>Habilidades</h2>
+              <h2>{x.habilidades}</h2>
               <p className="suave chico-texto">
-                Qué habilidad se elige y cómo le va a quien la tiene. «Esperado» es el % de victorias que tocaría por azar
-                (1 entre el número de jugadores): muy por encima o por debajo sugiere que está desbalanceada. Con pocas partidas, tómalo como pista.
+                {x.habilidadesAyuda}
               </p>
               <div className="tabla"><table>
-                <thead><tr><th>Habilidad</th><th>Elegida</th><th>Partidas</th><th>Victorias</th><th>Esperado</th><th>Puntaje medio</th><th>En retos</th><th>Usos por partida</th></tr></thead>
+                <thead><tr><th>{x.colHabilidad}</th><th>{x.colElegida}</th><th>{x.colPartidas}</th><th>{x.colVictorias}</th><th>{x.colEsperado}</th><th>{x.colPuntaje}</th><th>{x.colEnRetos}</th><th>{x.colUsos}</th></tr></thead>
                 <tbody>
                   {habs.map((h) => (
                     <tr key={h.clave}>
@@ -218,26 +215,26 @@ export function Panel({ usuario }: { usuario: Usuario }) {
           )}
           {rr.intentos > 0 && (
             <section className="panel">
-              <h2>Retos en solitario</h2>
-              <p>{rr.intentos} {rr.intentos === 1 ? "intento" : "intentos"} de {rr.personas} {rr.personas === 1 ? "persona" : "personas"} en {rr.retos} {rr.retos === 1 ? "reto" : "retos"}.</p>
-              <p className="suave">Puntaje medio {n1(rr.media)} · mejor {rr.mejor ?? "—"}</p>
+              <h2>{x.retos}</h2>
+              <p>{x.retosResumen(rr.intentos, rr.personas, rr.retos)}</p>
+              <p className="suave">{x.retosPuntaje(n1(rr.media), String(rr.mejor ?? "—"))}</p>
             </section>
           )}
         </div>
       )}
 
       {r.partidas === 0 ? (
-        <p className="suave vacio-panel">Todavía no hay partidas terminadas con estos filtros. Aparecerán aquí al jugar desde el lobby.</p>
+        <p className="suave vacio-panel">{x.vacio}</p>
       ) : (
         <div className="rejilla-panel">
           <section className="panel">
-            <h2>Por versión de reglas</h2>
+            <h2>{x.porVersion}</h2>
             <div className="tabla"><table>
-              <thead><tr><th>Versión</th><th>Partidas</th><th>Min (mediana)</th><th>Diversión</th><th>Claridad</th><th>Encuestas</th></tr></thead>
+              <thead><tr><th>{x.colVersion}</th><th>{x.colPartidas}</th><th>{x.colMinutos}</th><th>{x.colDiversion}</th><th>{x.colClaridad}</th><th>{x.colEncuestas}</th></tr></thead>
               <tbody>
                 {versiones.map((v) => (
                   <tr key={v.version}>
-                    <td className="mono">{v.version}</td><td>{v.partidas}</td><td>{v.minutos === null ? "—" : Math.round(v.minutos)}</td>
+                    <td className="mono">{v.version === SIN_VERSION ? x.sinVersion : v.version}</td><td>{v.partidas}</td><td>{v.minutos === null ? "—" : Math.round(v.minutos)}</td>
                     <td>{n1(v.diversion)}</td><td>{n1(v.claridad)}</td><td>{v.encuestas}</td>
                   </tr>
                 ))}
@@ -246,10 +243,10 @@ export function Panel({ usuario }: { usuario: Usuario }) {
           </section>
 
           <section className="panel">
-            <h2>Victorias por asiento</h2>
-            <p className="suave chico-texto">Para ver si jugar primero da ventaja. No cuenta los empates de todos.</p>
+            <h2>{x.porAsiento}</h2>
+            <p className="suave chico-texto">{x.porAsientoAyuda}</p>
             <div className="tabla"><table>
-              <thead><tr><th>Jugadores</th><th>Partidas</th>{[1, 2, 3, 4, 5, 6].slice(0, Math.max(0, ...asientos.map((a) => a.jugadores))).map((n) => <th key={n}>Asiento {n}</th>)}</tr></thead>
+              <thead><tr><th>{x.colJugadores}</th><th>{x.colPartidas}</th>{[1, 2, 3, 4, 5, 6].slice(0, Math.max(0, ...asientos.map((a) => a.jugadores))).map((n) => <th key={n}>{x.asiento(n)}</th>)}</tr></thead>
               <tbody>
                 {asientos.map((a) => (
                   <tr key={a.jugadores}>
@@ -262,38 +259,38 @@ export function Panel({ usuario }: { usuario: Usuario }) {
           </section>
 
           <section className="panel">
-            <h2>Cómo se sintió</h2>
-            <Conteo titulo="Duración" pares={contar(vista.encuestas.map((e) => e.duracion))} />
+            <h2>{x.comoSeSintio}</h2>
+            <Conteo et={et} vacio={x.sinDatos} titulo={x.duracion} pares={contar(vista.encuestas.map((e) => e.duracion))} />
             {preguntasJuego.map((q) => {
               const respuestas = vista.encuestas.map((e) => e.extra?.[q.id]).filter((x): x is string => Boolean(x));
               return q.tipo === "si-no" ? (
-                <Conteo key={q.id} titulo={q.texto} pares={contar(respuestas)} />
+                <Conteo et={et} vacio={x.sinDatos} key={q.id} titulo={textosJuego(juegoPorId(juego)!, idioma).pregunta(q.id)} pares={contar(respuestas)} />
               ) : (
                 <div key={q.id} className="conteo">
-                  <p className="rotulo">{q.texto}</p>
-                  {respuestas.length ? <ul className="citas">{respuestas.slice(0, 8).map((t, i) => <li key={i}>“{t}”</li>)}</ul> : <p className="suave">Sin respuestas.</p>}
+                  <p className="rotulo">{textosJuego(juegoPorId(juego)!, idioma).pregunta(q.id)}</p>
+                  {respuestas.length ? <ul className="citas">{respuestas.slice(0, 8).map((r, i) => <li key={i}>“{r}”</li>)}</ul> : <p className="suave">{x.sinRespuestas}</p>}
                 </div>
               );
             })}
           </section>
 
           <section className="panel">
-            <h2>Quién juega</h2>
-            <Conteo titulo="País" pares={contar(perfiles.map((p) => p.pais ?? null))} />
-            <Conteo titulo="Edad" pares={contar(perfiles.map((p) => p.rangoEdad))} />
-            <Conteo titulo="Cómo llegó" pares={contar(perfiles.map((p) => p.comoLlego))} />
-            <Conteo titulo="Experiencia" pares={contar(perfiles.map((p) => p.experiencia))} />
+            <h2>{x.quienJuega}</h2>
+            <Conteo et={et} vacio={x.sinDatos} titulo={x.pais} pares={contar(perfiles.map((p) => p.pais ?? null))} />
+            <Conteo et={et} vacio={x.sinDatos} titulo={x.edad} pares={contar(perfiles.map((p) => p.rangoEdad))} />
+            <Conteo et={et} vacio={x.sinDatos} titulo={x.comoLlego} pares={contar(perfiles.map((p) => p.comoLlego))} />
+            <Conteo et={et} vacio={x.sinDatos} titulo={x.experiencia} pares={contar(perfiles.map((p) => p.experiencia))} />
           </section>
 
           <section className="panel">
-            <h2>Según el tipo de jugador</h2>
-            <p className="suave chico-texto">Lo que cada uno marcó en su perfil (pregunta opcional). Sirve para ver si un juego gusta a un tipo de jugador y a otro no.</p>
+            <h2>{x.porTipo}</h2>
+            <p className="suave chico-texto">{x.porTipoAyuda}</p>
             <div className="tabla"><table>
-              <thead><tr><th>Tipo</th><th>Encuestas</th><th>Diversión</th><th>Claridad</th><th>Duración más votada</th></tr></thead>
+              <thead><tr><th>{x.colTipo}</th><th>{x.colEncuestas}</th><th>{x.colDiversion}</th><th>{x.colClaridad}</th><th>{x.colDuracionVotada}</th></tr></thead>
               <tbody>
                 {porTipoJugador(vista).map((f) => (
                   <tr key={f.tipo}>
-                    <td>{f.tipo === "casual" ? "Casual" : et(f.tipo)}</td><td>{f.encuestas}</td><td>{n1(f.diversion)}</td><td>{n1(f.claridad)}</td><td>{f.duracion ? et(f.duracion) : "—"}</td>
+                    <td>{et(f.tipo)}</td><td>{f.encuestas}</td><td>{n1(f.diversion)}</td><td>{n1(f.claridad)}</td><td>{f.duracion ? et(f.duracion) : "—"}</td>
                   </tr>
                 ))}
               </tbody>
@@ -301,19 +298,19 @@ export function Panel({ usuario }: { usuario: Usuario }) {
           </section>
 
           <section className="panel ancho">
-            <h2>Comentarios recientes</h2>
+            <h2>{x.comentarios}</h2>
             {comentarios.length === 0 ? (
-              <p className="suave">Aún no hay comentarios.</p>
+              <p className="suave">{x.sinComentarios}</p>
             ) : (
               <ul className="comentarios">
                 {comentarios.map((e) => (
                   <li key={e.partida + e.uid}>
                     <p className="suave chico-texto">
-                      {juegoPorId(e.juego)?.nombre ?? e.juego} · {e.hora?.toDate().toLocaleDateString()} · diversión {e.diversion ?? "—"}, claridad {e.claridad ?? "—"}
+                      {juegoPorId(e.juego)?.nombre ?? e.juego} · {e.hora?.toDate().toLocaleDateString(x.locale)} · {x.diversionClaridad(String(e.diversion ?? "—"), String(e.claridad ?? "—"))}
                     </p>
                     {e.comentario && <p>“{e.comentario}”</p>}
                     {Object.entries(e.extra ?? {}).filter(([, v]) => v).map(([k, v]) => (
-                      <p key={k} className="suave chico-texto">{juegoPorId(e.juego)?.preguntas?.find((q) => q.id === k)?.texto ?? k}: <strong>{et(v)}</strong></p>
+                      <p key={k} className="suave chico-texto">{juegoPorId(e.juego) ? textosJuego(juegoPorId(e.juego)!, idioma).pregunta(k) : k}: <strong>{et(v)}</strong></p>
                     ))}
                   </li>
                 ))}
@@ -335,13 +332,13 @@ function Tile({ valor, rotulo }: { valor: string; rotulo: string }) {
   );
 }
 
-function Conteo({ titulo, pares }: { titulo: string; pares: [string, number][] }) {
+function Conteo({ titulo, pares, et, vacio }: { titulo: string; pares: [string, number][]; et: (k: string) => string; vacio: string }) {
   const total = pares.reduce((a, [, n]) => a + n, 0);
   return (
     <div className="conteo">
       <p className="rotulo">{titulo}</p>
       {total === 0 ? (
-        <p className="suave">Sin datos.</p>
+        <p className="suave">{vacio}</p>
       ) : (
         <ul>
           {pares.map(([k, n]) => (

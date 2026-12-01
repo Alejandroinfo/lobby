@@ -5,8 +5,9 @@ import { cambiarEstado, leerReportes, type EstadoReporte, type Reporte } from ".
 import { getDoc } from "firebase/firestore";
 import { codigoValido, motivoCierre, normalizarCodigo, reabrirSala, refSala } from "../firebase/salas";
 import type { Sala } from "../firebase/tipos";
+import { useIdioma } from "../i18n";
+import { textosPanel } from "../textosPanel";
 
-const TIPOS: Record<string, string> = { trabado: "Se trabó", reglas: "Reglas", visual: "Se ve mal", otro: "Otro" };
 const ESTADOS: EstadoReporte[] = ["nuevo", "visto", "resuelto"];
 
 function bajar(nombre: string, contenido: string, tipo = "text/plain") {
@@ -37,6 +38,8 @@ export function PanelReportes() {
   const [reportes, setReportes] = useState<Reporte[] | null>(null);
   const [error, setError] = useState(false);
   const [filtro, setFiltro] = useState<"abiertos" | "todos">("abiertos");
+  const { idioma } = useIdioma();
+  const x = textosPanel(idioma);
 
   useEffect(() => {
     leerReportes()
@@ -70,71 +73,71 @@ export function PanelReportes() {
     <section className="panel ancho reportes-panel" aria-labelledby="t-reportes">
       <div className="invitar-cabeza">
         <h2 id="t-reportes">
-          Reportes de problemas {nuevos > 0 && <span className="insignia prueba">{nuevos} nuevos</span>}
+          {x.reportes} {nuevos > 0 && <span className="insignia prueba">{x.nuevos(nuevos)}</span>}
         </h2>
-        <div className="segmentado" role="radiogroup" aria-label="Mostrar">
+        <div className="segmentado" role="radiogroup" aria-label={x.mostrar}>
           {(["abiertos", "todos"] as const).map((f) => (
             <button key={f} role="radio" aria-checked={filtro === f} onClick={() => setFiltro(f)}>
-              {f === "abiertos" ? "Sin resolver" : "Todos"}
+              {f === "abiertos" ? x.sinResolver : x.todos}
             </button>
           ))}
         </div>
       </div>
       {error ? (
-        <p className="error">No se pudieron cargar (¿publicaste las reglas nuevas?).</p>
+        <p className="error">{x.errorReportes}</p>
       ) : !reportes ? (
-        <p className="suave">Cargando…</p>
+        <p className="suave">{x.cargandoCorto}</p>
       ) : lista.length === 0 ? (
-        <p className="suave">No hay reportes {filtro === "abiertos" ? "sin resolver" : ""}.</p>
+        <p className="suave">{x.noHayReportes(filtro === "abiertos")}</p>
       ) : (
         <ul className="lista-reportes">
           {lista.map((r) => (
             <li key={r.id}>
               <details id={`reporte-${r.id}`} className={`reporte reporte-${r.estado}`}>
                 <summary>
-                  <span className={`chip ${r.estado === "nuevo" ? "no-conectado" : ""}`}>{r.estado}</span>{" "}
-                  <strong>{r.juego ? (juegoPorId(r.juego)?.nombre ?? r.juego) : "Lobby"}</strong> · {TIPOS[r.tipo] ?? r.tipo} ·{" "}
-                  <span className="suave">{r.creado?.toDate().toLocaleString() ?? ""}</span>
+                  <span className={`chip ${r.estado === "nuevo" ? "no-conectado" : ""}`}>{x.estados[r.estado] ?? r.estado}</span>{" "}
+                  <strong>{r.juego ? (juegoPorId(r.juego)?.nombre ?? r.juego) : "Lobby"}</strong> · {x.tipos[r.tipo] ?? r.tipo} ·{" "}
+                  <span className="suave">{r.creado?.toDate().toLocaleString(x.locale) ?? ""}</span>
                   <br />
                   <span>{r.que.length > 140 ? `${r.que.slice(0, 140)}…` : r.que}</span>
                 </summary>
                 <div className="reporte-detalle">
                   <p>
-                    <strong>Qué pasó:</strong> {r.que}
+                    <strong>{x.quePaso}</strong> {r.que}
                   </p>
                   {r.esperaba && (
                     <p>
-                      <strong>Qué esperaba:</strong> {r.esperaba}
+                      <strong>{x.queEsperaba}</strong> {r.esperaba}
                     </p>
                   )}
                   <p className="suave chico-texto">
-                    De <strong>{r.nombre || "sin nombre"}</strong> · <span className="mono">{r.uid}</span> · versión{" "}
+                    {x.de} <strong>{r.nombre || x.sinNombre}</strong> · <span className="mono">{r.uid}</span> · {x.version}{" "}
                     <span className="mono">{r.version ?? "—"}</span>
                   </p>
                   <Pares datos={r.donde} />
                   <Pares datos={r.dispositivo} />
                   {r.captura && (
                     <a href={r.captura} target="_blank" rel="noreferrer">
-                      <img src={r.captura} alt="Captura del reporte" className="reporte-captura" />
+                      <img src={r.captura} alt={x.capturaAlt} className="reporte-captura" />
                     </a>
                   )}
                   {r.errores?.length > 0 && <pre className="reporte-errores">{r.errores.join("\n")}</pre>}
                   <div className="botones">
                     {r.registro && (
                       <button className="primario chico" onClick={() => bajar(r.nombreRegistro || `registro-${r.id}.txt`, r.registro!)}>
-                        Descargar registro
+                        {x.descargarRegistro}
                       </button>
                     )}
                     <button className="secundario chico" onClick={() => bajar(`reporte-${r.id}.json`, JSON.stringify(r, null, 1), "application/json")}>
-                      Reporte completo (JSON)
+                      {x.reporteJson}
                     </button>
                     <BotonCorreo id={r.id} />
                     <label className="chico-texto">
-                      Estado{" "}
+                      {x.estado}{" "}
                       <select value={r.estado} onChange={(e) => cambiar(r.id, e.target.value as EstadoReporte)}>
                         {ESTADOS.map((e) => (
                           <option key={e} value={e}>
-                            {e}
+                            {x.estados[e] ?? e}
                           </option>
                         ))}
                       </select>
@@ -154,30 +157,32 @@ export function PanelReportes() {
 export function ReabrirSala() {
   const [codigo, setCodigo] = useState("");
   const [mensaje, setMensaje] = useState("");
+  const { idioma } = useIdioma();
+  const x = textosPanel(idioma);
   const reabrir = async () => {
     const c = normalizarCodigo(codigo);
-    if (!codigoValido(c)) return setMensaje("Ese código no es válido.");
+    if (!codigoValido(c)) return setMensaje(x.codigoInvalido);
     try {
       const snap = await getDoc(refSala(c));
-      if (!snap.exists()) return setMensaje(`No existe la sala ${c}.`);
+      if (!snap.exists()) return setMensaje(x.noExiste(c));
       const sala = snap.data() as Sala;
       const motivo = motivoCierre(sala);
-      if (!motivo) return setMensaje(`«${sala.nombre}» (${c}) está abierta.`);
+      if (!motivo) return setMensaje(x.yaAbierta(sala.nombre, c));
       await reabrirSala(c);
-      setMensaje(`«${sala.nombre}» (${c}) quedó abierta de nuevo (estaba cerrada ${motivo === "anfitrion" ? "por quien la creó" : "por inactividad"}).`);
+      setMensaje(x.reabierta(sala.nombre, c, motivo === "anfitrion"));
     } catch (e) {
       console.warn(e);
-      setMensaje("No se pudo reabrir (¿publicaste las reglas nuevas?).");
+      setMensaje(x.noReabrir);
     }
   };
   return (
     <section className="panel ancho reabrir-sala" aria-labelledby="t-reabrir">
-      <h2 id="t-reabrir">Reabrir una sala</h2>
-      <p className="suave chico-texto">Si alguien cerró una sala por error (o se cerró por inactividad), escribe su código.</p>
+      <h2 id="t-reabrir">{x.reabrirTitulo}</h2>
+      <p className="suave chico-texto">{x.reabrirAyuda}</p>
       <div className="fila-reabrir">
-        <input aria-label="Código de la sala" className="codigo" maxLength={7} value={codigo} placeholder="K7Q2M" onChange={(e) => (setCodigo(e.target.value.toUpperCase()), setMensaje(""))} />
+        <input aria-label={x.codigoSala} className="codigo" maxLength={7} value={codigo} placeholder="K7Q2M" onChange={(e) => (setCodigo(e.target.value.toUpperCase()), setMensaje(""))} />
         <button className="secundario" onClick={reabrir}>
-          Reabrir
+          {x.reabrir}
         </button>
       </div>
       {mensaje && <p className="chico-texto" role="status">{mensaje}</p>}
@@ -188,6 +193,8 @@ export function ReabrirSala() {
 /** Manda (otra vez) el reporte por correo, con sus adjuntos. */
 function BotonCorreo({ id }: { id: string }) {
   const [estado, setEstado] = useState<"" | "enviando" | "ok" | "error" | "sin-configurar">("");
+  const { idioma } = useIdioma();
+  const x = textosPanel(idioma);
   const enviar = async () => {
     setEstado("enviando");
     try {
@@ -199,8 +206,8 @@ function BotonCorreo({ id }: { id: string }) {
     }
   };
   return (
-    <button className="secundario chico" disabled={estado === "enviando"} onClick={enviar} title="Te llega con el registro y la captura adjuntos">
-      {estado === "ok" ? "✓ Enviado" : estado === "error" ? "No se pudo enviar" : estado === "sin-configurar" ? "Falta RESEND_API_KEY" : estado === "enviando" ? "Enviando…" : "Enviar por correo"}
+    <button className="secundario chico" disabled={estado === "enviando"} onClick={enviar} title={x.correoTitulo}>
+      {estado === "ok" ? x.correoOk : estado === "error" ? x.correoError : estado === "sin-configurar" ? x.correoSinConfigurar : estado === "enviando" ? x.correoEnviando : x.correoEnviar}
     </button>
   );
 }
