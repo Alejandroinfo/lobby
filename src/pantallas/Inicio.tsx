@@ -12,6 +12,7 @@ import { leerRecientes } from "../datos/recientes";
 import { FormNombre } from "./FormNombre";
 import { InstalarApp } from "./InstalarApp";
 import { PartidasEnCurso, TarjetaAvisos } from "./EnCurso";
+import { JugarOtraVez } from "./OtraVez";
 import { Perfil } from "./Perfil";
 import { PanelAmigos } from "./Amigos";
 import { AvatarCirculo } from "./PaginaPerfil";
@@ -127,6 +128,8 @@ export function Inicio({ uid, usuario, nombre, setNombre, perfil }: Props) {
   };
 
   const avatar = perfil?.avatar ?? avatarPorDefecto(uid);
+  // Para no ofrecer «otra partida» de algo que ya estás jugando en esa sala.
+  const enCursoClaves = new Set(Object.values(perfil?.enCurso ?? {}).map((e) => `${e.sala}/${e.juego}`));
 
   return (
     <main className="inicio">
@@ -149,6 +152,10 @@ export function Inicio({ uid, usuario, nombre, setNombre, perfil }: Props) {
 
       <div className="inicio-cuerpo">
         <div className="inicio-principal">
+          {/* 12 dic · Primero lo que ya estás jugando y lo que puedes repetir con la misma gente;
+              después, empezar algo nuevo; las salas, al final y en poco espacio. */}
+          <PartidasEnCurso perfil={perfil} uid={uid} />
+          <JugarOtraVez uid={uid} nombre={nombre} enCurso={enCursoClaves} />
           <section className="tarjeta jugar-ya" aria-labelledby="t-jugar-ya">
             <h2 id="t-jugar-ya">{t.aQueJugamos}</h2>
             <p className="suave chico-texto">{t.aQueJugamosNota}</p>
@@ -190,6 +197,21 @@ export function Inicio({ uid, usuario, nombre, setNombre, perfil }: Props) {
             )}
             {pronto && <AvisoProximamente juego={pronto} alCerrar={() => setPronto(null)} />}
             {errorCrear && <p className="error">{errorCrear}</p>}
+          </section>
+
+          <section className="tarjeta tus-salas" aria-labelledby="t-tus-salas">
+            <h2 id="t-tus-salas">{t.tusSalas}</h2>
+            {recientes.length > 0 && (
+              <ul className="chips-salas">
+                {recientes.map((r) => (
+                  <li key={r.codigo}>
+                    <button className="chip-sala" onClick={() => irA({ pantalla: "sala", codigo: r.codigo })} title={r.codigo}>
+                      {r.nombre}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
             <form className="tengo-codigo" onSubmit={unirse} noValidate>
               <label htmlFor="codigo">{t.tengoCodigo}</label>
               <div className="fila">
@@ -218,23 +240,6 @@ export function Inicio({ uid, usuario, nombre, setNombre, perfil }: Props) {
               {creando === "vacia" ? t.creando : t.salaVacia}
             </button>
           </section>
-
-          <PartidasEnCurso perfil={perfil} uid={uid} />
-          {recientes.length > 0 && (
-            <section className="tarjeta recientes-salas" aria-labelledby="t-recientes">
-              <h2 id="t-recientes">{t.salasRecientes}</h2>
-              <ul>
-                {recientes.map((r) => (
-                  <li key={r.codigo}>
-                    <button className="enlace-sala" onClick={() => irA({ pantalla: "sala", codigo: r.codigo })}>
-                      <span>{r.nombre}</span>
-                      <span className="mono suave">{r.codigo}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
         </div>
         <div className="inicio-lateral">
           <div className="amigos-inicio">

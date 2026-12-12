@@ -940,3 +940,12 @@ button.chico { padding: 0.25rem 0.6rem; font-size: 0.8rem; }
   .inicio .juego-rapido { display: grid; grid-template-columns: auto 1fr; column-gap: 0.8rem; align-items: center; }
   .inicio .juego-rapido .icono-juego { grid-row: span 3; margin: 0; }
 }
+
+/* Inicio (12 dic): «Jugar otra vez» y «Tus salas» en poco espacio */
+.lista-otra-vez li > button { white-space: nowrap; }
+.lista-otra-vez .en-curso-info .enlace { text-decoration: underline; }
+.tus-salas h2 { font-size: 1rem; }
+.chips-salas { list-style: none; margin: 0 0 0.7rem; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.chip-sala { background: var(--fondo); border: 1px solid var(--linea); color: var(--tinta); border-radius: 999px;
+  padding: 0.3rem 0.8rem; font-size: 0.9rem; max-width: 14rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chip-sala:hover { border-color: var(--acento); }
