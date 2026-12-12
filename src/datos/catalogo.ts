@@ -111,7 +111,7 @@ export const JUEGOS: Juego[] = [
     id: "astrolabe",
     // Antes «Astrolabe» (el id se queda igual: lo usan las partidas, el historial y los récords).
     nombre: "Home Sweet Orbit",
-    descripcion: "Tu casa se fue flotando entre las estrellas: deduce su órbita y lanza el ancla antes que tu vecino. Con 4, en equipos de dos.",
+    descripcion: "Tu casa se fue flotando entre las estrellas y se mueve con las cartas: deduce dónde está y lanza el ancla antes que tus vecinos.",
     categoria: "listo",
     jugadores: { min: 2, max: 4 },
     duracion: "", // sin medir todavía: no se muestra (poner la mediana del panel cuando haya partidas)
@@ -119,16 +119,16 @@ export const JUEGOS: Juego[] = [
     // 12 dic: el juego es ahora «la órbita en filas», que no tiene modos (los de antes, «corto» y
     // «tutorial», eran de la órbita clásica). Las partidas viejas con esos modos abren la de filas.
     variantes: [],
-    equiposCon: [4],
     preguntas: [
-      { id: "bitacora-clara", texto: "¿Se entendió bien la bitácora por paradas?", tipo: "si-no" },
+      // 12 dic: preguntas de la órbita en filas (la de «la bitácora por paradas» era de la clásica).
+      { id: "filas-claras", texto: "¿Se entendió dónde está la casa (donde se cruzan las cartas de delante de las filas)?", tipo: "si-no" },
       { id: "momento-deduccion", texto: "¿Hubo un momento de «¡ya lo vi!»? ¿Cuál?", tipo: "texto" },
     ],
     en: {
-      descripcion: "Your house floated off among the stars: deduce its orbit and drop the anchor before your neighbor. With 4, in teams of two.",
+      descripcion: "Your house floated off among the stars and moves with the cards: deduce where it is and drop the anchor before your neighbors.",
       duracion: "",
       preguntas: {
-        "bitacora-clara": "Was the logbook by stops easy to understand?",
+        "filas-claras": "Was it clear where the house is (where the front cards of the rows meet)?",
         "momento-deduccion": "Was there an \"I see it!\" moment? Which one?",
       },
     },
