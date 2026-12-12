@@ -116,9 +116,9 @@ export const JUEGOS: Juego[] = [
     jugadores: { min: 2, max: 4 },
     duracion: "", // sin medir todavía: no se muestra (poner la mediana del panel cuando haya partidas)
     espectadores: true,
-    // Los modos que el juego ofrece ahora (MODOS_DISPONIBLES en src/game/orbitas.ts del repositorio Astrolabe):
-    // normal y extendido quedaron ocultos mientras se prueba el mazo nuevo.
-    variantes: [{ id: "corto", nombre: "Corto (3 paradas)" }, { id: "tutorial", nombre: "Tutorial (1 parada)" }],
+    // 12 dic: el juego es ahora «la órbita en filas», que no tiene modos (los de antes, «corto» y
+    // «tutorial», eran de la órbita clásica). Las partidas viejas con esos modos abren la de filas.
+    variantes: [],
     equiposCon: [4],
     preguntas: [
       { id: "bitacora-clara", texto: "¿Se entendió bien la bitácora por paradas?", tipo: "si-no" },
@@ -127,25 +127,20 @@ export const JUEGOS: Juego[] = [
     en: {
       descripcion: "Your house floated off among the stars: deduce its orbit and drop the anchor before your neighbor. With 4, in teams of two.",
       duracion: "",
-      variantes: { corto: "Short (3 stops)", tutorial: "Tutorial (1 stop)" },
       preguntas: {
         "bitacora-clara": "Was the logbook by stops easy to understand?",
         "momento-deduccion": "Was there an \"I see it!\" moment? Which one?",
       },
     },
     url: env.VITE_URL_ASTROLABE ?? "https://astrolabebg.vercel.app/",
-    solo: {
-      niveles: [
-        { id: "hard", es: "Ordenador normal", en: "Computer: normal" },
-        { id: "easy", es: "Ordenador fácil", en: "Computer: easy" },
-      ],
-    },
+    // La órbita en filas tiene un solo ordenador: sin elegir nivel.
+    solo: { niveles: [{ id: "hard", es: "Ordenador", en: "Computer" }] },
     retos: {
-      variante: "corto",
+      variante: "",
       dificultad: "hard",
       puntaje: {
-        es: "Contra el ordenador, viaje corto: mismo mapa, misma casa a la deriva y mismas paradas para todos. 100 puntos si la encuentras en tu primer turno y 5 menos por cada turno más (mínimo 10); 0 si el ordenador encuentra a la suya antes.",
-        en: "Against the computer, short trip: same map, same drifting house and same stops for everyone. 100 points if you find your house on your first turn, 5 fewer for each extra turn (minimum 10); 0 if the computer finds its house first.",
+        es: "La partida normal contra el ordenador, con el mismo mapa y las mismas cartas para todos. 100 puntos si anclas en tu primer turno y 5 menos por cada turno más (mínimo 10); 0 si el ordenador ancla antes o se acaban las cartas.",
+        en: "The normal game against the computer, with the same map and the same cards for everyone. 100 points if you drop the anchor on your first turn, 5 fewer for each extra turn (minimum 10); 0 if the computer anchors first or the cards run out.",
       },
     },
     logros: {
