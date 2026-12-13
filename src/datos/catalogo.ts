@@ -111,36 +111,42 @@ export const JUEGOS: Juego[] = [
     id: "astrolabe",
     // Antes «Astrolabe» (el id se queda igual: lo usan las partidas, el historial y los récords).
     nombre: "Home Sweet Orbit",
-    descripcion: "Tu casa se fue flotando entre las estrellas y se mueve con las cartas: deduce dónde está y lanza el ancla antes que tus vecinos.",
+    descripcion: "El perro se escondió en el barrio: pasea, toca timbres y junta pistas para descubrir en qué casa está. Para toda la familia (5+).",
     categoria: "listo",
     jugadores: { min: 2, max: 4 },
     duracion: "", // sin medir todavía: no se muestra (poner la mediana del panel cuando haya partidas)
     espectadores: true,
-    // 12 dic: el juego es ahora «la órbita en filas», que no tiene modos (los de antes, «corto» y
-    // «tutorial», eran de la órbita clásica). Las partidas viejas con esos modos abren la de filas.
-    variantes: [],
+    // 13 dic: por defecto «¿Dónde está el perro?» (la versión nueva). «filas» abre la versión anterior
+    // (la órbita en filas), guardada para poder volver a probarla.
+    variantes: [
+      { id: "perro", nombre: "¿Dónde está el perro?" },
+      { id: "filas", nombre: "Versión anterior · la órbita en filas" },
+    ],
     preguntas: [
-      // 12 dic: preguntas de la órbita en filas (la de «la bitácora por paradas» era de la clásica).
-      { id: "filas-claras", texto: "¿Se entendió dónde está la casa (donde se cruzan las cartas de delante de las filas)?", tipo: "si-no" },
+      // 13 dic: preguntas de «¿Dónde está el perro?».
+      { id: "timbre-claro", texto: "¿Se entendió el timbre (la respuesta es solo un número)?", tipo: "si-no" },
+      { id: "elegir-pistas", texto: "Al descubrir, ¿fue fácil elegir las 6 pistas?", tipo: "si-no" },
       { id: "momento-deduccion", texto: "¿Hubo un momento de «¡ya lo vi!»? ¿Cuál?", tipo: "texto" },
     ],
     en: {
-      descripcion: "Your house floated off among the stars and moves with the cards: deduce where it is and drop the anchor before your neighbors.",
+      descripcion: "The dog is hiding in the neighbourhood: walk, ring doorbells and gather clues to find which house it's in. For the whole family (5+).",
       duracion: "",
+      variantes: { perro: "Where's the dog?", filas: "Previous version · the orbit in rows" },
       preguntas: {
-        "filas-claras": "Was it clear where the house is (where the front cards of the rows meet)?",
+        "timbre-claro": "Was the doorbell clear (the answer is just a number)?",
+        "elegir-pistas": "When revealing, was it easy to choose the 6 clues?",
         "momento-deduccion": "Was there an \"I see it!\" moment? Which one?",
       },
     },
     url: env.VITE_URL_ASTROLABE ?? "https://astrolabebg.vercel.app/",
-    // La órbita en filas tiene un solo ordenador: sin elegir nivel.
+    // Un solo ordenador: sin elegir nivel.
     solo: { niveles: [{ id: "hard", es: "Ordenador", en: "Computer" }] },
     retos: {
       variante: "",
       dificultad: "hard",
       puntaje: {
-        es: "La partida normal contra el ordenador, con el mismo mapa y las mismas cartas para todos. 100 puntos si anclas en tu primer turno y 5 menos por cada turno más (mínimo 10); 0 si el ordenador ancla antes o se acaban las cartas.",
-        en: "The normal game against the computer, with the same map and the same cards for everyone. 100 points if you drop the anchor on your first turn, 5 fewer for each extra turn (minimum 10); 0 if the computer anchors first or the cards run out.",
+        es: "«¿Dónde está el perro?» contra el ordenador, con el mismo mapa y las mismas pistas para todos. Tus puntos son los huesitos que juntas en las 4 rondas.",
+        en: "«Where's the dog?» against the computer, with the same map and the same clues for everyone. Your points are the bones you collect over the 4 rounds.",
       },
     },
     logros: {
