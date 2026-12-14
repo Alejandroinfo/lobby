@@ -15,6 +15,7 @@ import { juegoPorId } from "../datos/catalogo";
 import type { Partida } from "../firebase/tipos";
 import { irA } from "../navegacion";
 import { useIdioma } from "../i18n";
+import { useReintento } from "../hooks/useSala";
 
 export interface MesaPorEmpezar {
   sala: string;
@@ -34,12 +35,16 @@ export function esMiMesaPorEmpezar(p: Partida, uid: string): boolean {
 export function useMesasPorEmpezar(uid: string, salas: { codigo: string; nombre: string }[]): MesaPorEmpezar[] {
   const [porSala, setPorSala] = useState<Record<string, MesaPorEmpezar[]>>({});
   const clave = salas.map((s) => s.codigo).join(",");
+  // Al volver a la pestaña (o recuperar la red) las escuchas se reabren: así se ve quién entró
+  // mientras mirabas otra cosa, sin refrescar.
+  const intento = useReintento();
 
   useEffect(() => {
     const quitar = salas.map(({ codigo, nombre }) =>
       onSnapshot(
         query(collection(db, "salas", codigo, "partidas"), orderBy("creada"), limitToLast(10)),
         (snap) => {
+          intento.exito();
           const mias = snap.docs
             .map((d) => ({ id: d.id, ...(d.data() as Omit<Partida, "id">) }))
             .filter((p) => esMiMesaPorEmpezar(p, uid))
@@ -51,7 +56,7 @@ export function useMesasPorEmpezar(uid: string, salas: { codigo: string; nombre:
       ),
     );
     return () => quitar.forEach((f) => f());
-  }, [uid, clave]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [uid, clave, intento.n]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return useMemo(() => {
     const vigentes = new Set(salas.map((s) => s.codigo));

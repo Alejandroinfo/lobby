@@ -1,4 +1,5 @@
 /** Perfil personal: avatar e historial de partidas y retos (`jugadores/{uid}` y su historial). */
+import { useReintento } from "../hooks/useSala";
 import { collection, deleteDoc, deleteField, doc, getDoc, getDocs, limitToLast, onSnapshot, orderBy, query, runTransaction, serverTimestamp, setDoc } from "firebase/firestore";
 import { useEffect, useState } from "react";
 import { db } from "./config";
@@ -15,17 +16,29 @@ export function avatarPorDefecto(uid: string): Avatar {
   return { emoji: EMOJIS[h % EMOJIS.length], color: COLORES[(h >>> 4) % COLORES.length] };
 }
 
-/** Tu perfil en tiempo real (se actualiza al ganar condecoraciones, cambiar avatar, etc.). */
+/**
+ * Tu perfil en tiempo real (condecoraciones, avatar, partidas en curso…). Como las demás escuchas,
+ * se reabre al volver a la pestaña o recuperar la red: una escucha puede quedarse dormida sin dar
+ * error, y «Seguir jugando» del inicio sale de aquí.
+ */
 export function usePerfil(uid: string | null) {
   const [perfil, setPerfil] = useState<Perfil | null | undefined>(undefined);
+  const intento = useReintento();
   useEffect(() => {
     if (!uid) return;
     return onSnapshot(
       doc(db, "jugadores", uid),
-      (d) => setPerfil(d.exists() ? (d.data() as Perfil) : null),
-      () => setPerfil(null),
+      (d) => {
+        intento.exito();
+        setPerfil(d.exists() ? (d.data() as Perfil) : null);
+      },
+      () => {
+        // Sin perfil todavía o sin conexión: se muestra vacío y se vuelve a intentar.
+        setPerfil((antes) => antes ?? null);
+        intento.reintentar();
+      },
     );
-  }, [uid]);
+  }, [uid, intento.n]); // eslint-disable-line react-hooks/exhaustive-deps
   return perfil;
 }
 
