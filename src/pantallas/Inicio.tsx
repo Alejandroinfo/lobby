@@ -13,6 +13,7 @@ import { FormNombre } from "./FormNombre";
 import { InstalarApp } from "./InstalarApp";
 import { PartidasEnCurso, TarjetaAvisos } from "./EnCurso";
 import { JugarOtraVez } from "./OtraVez";
+import { MesasPorEmpezar, useMesasPorEmpezar } from "./PorEmpezar";
 import { Perfil } from "./Perfil";
 import { PanelAmigos } from "./Amigos";
 import { AvatarCirculo } from "./PaginaPerfil";
@@ -129,7 +130,18 @@ export function Inicio({ uid, usuario, nombre, setNombre, perfil }: Props) {
 
   const avatar = perfil?.avatar ?? avatarPorDefecto(uid);
   // Para no ofrecer «otra partida» de algo que ya estás jugando en esa sala.
-  const enCursoClaves = new Set(Object.values(perfil?.enCurso ?? {}).map((e) => `${e.sala}/${e.juego}`));
+  // Salas donde buscar mesas por empezar: las de este aparato y las de tus partidas en curso.
+  const salasParaMesas = (() => {
+    const m = new Map<string, string>();
+    for (const r of recientes) m.set(r.codigo, r.nombre);
+    for (const e of Object.values(perfil?.enCurso ?? {})) if (e && !m.has(e.sala)) m.set(e.sala, e.nombreSala);
+    return [...m].map(([codigo, nombre]) => ({ codigo, nombre }));
+  })();
+  const mesas = useMesasPorEmpezar(uid, salasParaMesas);
+  const enCursoClaves = new Set([
+    ...Object.values(perfil?.enCurso ?? {}).map((e) => `${e.sala}/${e.juego}`),
+    ...mesas.map((m) => `${m.sala}/${m.partida.juego}`),
+  ]);
 
   return (
     <main className="inicio">
@@ -155,6 +167,7 @@ export function Inicio({ uid, usuario, nombre, setNombre, perfil }: Props) {
           {/* 12 dic · Primero lo que ya estás jugando y lo que puedes repetir con la misma gente;
               después, empezar algo nuevo; las salas, al final y en poco espacio. */}
           <PartidasEnCurso perfil={perfil} uid={uid} />
+          <MesasPorEmpezar mesas={mesas} uid={uid} />
           <JugarOtraVez uid={uid} nombre={nombre} enCurso={enCursoClaves} />
           <section className="tarjeta jugar-ya" aria-labelledby="t-jugar-ya">
             <h2 id="t-jugar-ya">{t.aQueJugamos}</h2>
