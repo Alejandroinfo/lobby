@@ -36,20 +36,94 @@ async function idDe(endpoint: string): Promise<string> {
   return [...new Uint8Array(hash)].slice(0, 16).map((x) => x.toString(16).padStart(2, "0")).join("");
 }
 
-/** Pide permiso y registra este aparato. Devuelve el nuevo estado. */
+/** Por qué no se pudieron activar (para decirlo claro en pantalla). */
+export type MotivoErrorAvisos = "navegador" | "sin-preparar" | "guardar" | "otro";
+
+export class ErrorAvisos extends Error {
+  constructor(
+    public motivo: MotivoErrorAvisos,
+    public detalle: string,
+  ) {
+    super(`Avisos (${motivo}): ${detalle}`);
+  }
+}
+
+const describir = (e: unknown) => {
+  const x = e as { name?: string; code?: string; message?: string };
+  return `${x?.name ?? ""}${x?.code ? ` [${x.code}]` : ""} ${x?.message ?? String(e)}`.trim().slice(0, 300);
+};
+
+const esperar = <T,>(p: Promise<T>, ms: number) =>
+  Promise.race([p, new Promise<null>((r) => window.setTimeout(() => r(null), ms))]);
+
+/** El service worker listo. Si todavía no se registró (pasa en la computadora si se toca muy rápido), se registra aquí. */
+async function registroListo(): Promise<ServiceWorkerRegistration> {
+  const listo = await esperar(navigator.serviceWorker.ready, 4000);
+  if (listo) return listo;
+  try {
+    await navigator.serviceWorker.register("/sw.js");
+  } catch (e) {
+    throw new ErrorAvisos("sin-preparar", describir(e));
+  }
+  const otraVez = await esperar(navigator.serviceWorker.ready, 8000);
+  if (!otraVez) throw new ErrorAvisos("sin-preparar", "service worker sin activar");
+  return otraVez;
+}
+
+const mismaClave = (sub: PushSubscription, clave: Uint8Array) => {
+  const k = sub.options?.applicationServerKey;
+  if (!k) return true; // el navegador no lo dice: se usa tal cual
+  const a = new Uint8Array(k);
+  return a.length === clave.length && a.every((x, i) => x === clave[i]);
+};
+
+/** La suscripción de este aparato: la que ya hay (si es de esta clave) o una nueva. */
+async function suscribir(reg: ServiceWorkerRegistration): Promise<PushSubscription> {
+  const clave = aBytes(VAPID_PUBLICA);
+  const previa = await reg.pushManager.getSubscription();
+  if (previa && mismaClave(previa, clave)) return previa;
+  if (previa) await previa.unsubscribe().catch(() => {}); // de otra clave: no serviría
+  const nueva = () => reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: clave.buffer as ArrayBuffer });
+  try {
+    return await nueva();
+  } catch (e) {
+    const nombre = (e as { name?: string })?.name;
+    // Quedó una suscripción vieja a medias: se borra y se intenta una vez más.
+    if (nombre === "InvalidStateError") {
+      await (await reg.pushManager.getSubscription())?.unsubscribe().catch(() => {});
+      try {
+        return await nueva();
+      } catch (e2) {
+        throw new ErrorAvisos("otro", describir(e2));
+      }
+    }
+    // «Registration failed - push service error / not available»: el navegador no tiene servicio
+    // de avisos (Brave con esa opción apagada, ventanas de incógnito, algunos navegadores).
+    if (nombre === "AbortError" || nombre === "NotSupportedError" || /push service/i.test(String((e as Error)?.message))) {
+      throw new ErrorAvisos("navegador", describir(e));
+    }
+    throw new ErrorAvisos("otro", describir(e));
+  }
+}
+
+/** Pide permiso y registra este aparato. Devuelve el nuevo estado; si falla, lanza ErrorAvisos. */
 export async function activarAvisos(uid: string, idioma: string): Promise<EstadoAvisos> {
   const permiso = await Notification.requestPermission();
   if (permiso !== "granted") return permiso === "denied" ? "bloqueados" : "apagados";
-  const reg = await navigator.serviceWorker.ready;
-  const sub = (await reg.pushManager.getSubscription()) ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: aBytes(VAPID_PUBLICA).buffer as ArrayBuffer }));
+  const reg = await registroListo();
+  const sub = await suscribir(reg);
   const datos = sub.toJSON() as { endpoint: string; keys: { p256dh: string; auth: string } };
   const id = await idDe(datos.endpoint);
-  await setDoc(doc(db, "jugadores", uid, "avisos", id), {
-    suscripcion: { endpoint: datos.endpoint, keys: { p256dh: datos.keys.p256dh, auth: datos.keys.auth } },
-    idioma: idioma === "en" ? "en" : "es",
-    aparato: navigator.userAgent.slice(0, 160),
-    creado: serverTimestamp(),
-  });
+  try {
+    await setDoc(doc(db, "jugadores", uid, "avisos", id), {
+      suscripcion: { endpoint: datos.endpoint, keys: { p256dh: datos.keys.p256dh, auth: datos.keys.auth } },
+      idioma: idioma === "en" ? "en" : "es",
+      aparato: navigator.userAgent.slice(0, 160),
+      creado: serverTimestamp(),
+    });
+  } catch (e) {
+    throw new ErrorAvisos("guardar", describir(e));
+  }
   try {
     localStorage.setItem(CLAVE_LOCAL, id);
   } catch {

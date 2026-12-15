@@ -55,6 +55,11 @@ export function anotarErrorDePantalla(error: unknown, componentes?: string) {
   }
 }
 
+/** Un error que la página atrapó y explicó en pantalla: se guarda para el reporte, sin ofrecer reportarlo. */
+export function anotarErrorTecnico(texto: string) {
+  anotar(texto, false);
+}
+
 /** Avisa (una vez por visita) cuando la página tiene un error técnico. */
 export function alFallar(f: (mensaje: string) => void): () => void {
   oyentes.add(f);

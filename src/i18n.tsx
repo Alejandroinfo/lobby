@@ -152,6 +152,9 @@ const es = {
   avisosFaltaInstalar: "En iPhone los avisos funcionan con la app instalada: agrégala a tu pantalla de inicio (arriba te explicamos cómo) y actívalos desde ahí.",
   avisosBloqueados: "Los avisos están bloqueados para este sitio. Actívalos en los ajustes del navegador (permisos del sitio → Notificaciones).",
   avisosError: "No se pudieron activar los avisos. Prueba de nuevo.",
+  avisosErrorNavegador:
+    "Este navegador no deja recibir avisos. Si usas Brave, activa «Usar los servicios de Google para mensajes push» en Configuración → Privacidad y seguridad. En ventanas de incógnito tampoco funcionan. Si no, prueba con Chrome, Edge o Firefox.",
+  avisosErrorRecargar: "La página no terminó de prepararse. Recárgala y vuelve a intentarlo.",
   ayer: "Ayer",
   abrirChat: "Abrir el chat",
   abrirChatNoLeidos: (n: number) => `Abrir el chat (${n} ${n === 1 ? "mensaje nuevo" : "mensajes nuevos"})`,
@@ -719,6 +722,9 @@ const en: Textos = {
   avisosFaltaInstalar: "On iPhone, notifications work with the app installed: add it to your home screen (see above) and turn them on from there.",
   avisosBloqueados: "Notifications are blocked for this site. Allow them in your browser settings (site permissions → Notifications).",
   avisosError: "Notifications couldn't be turned on. Try again.",
+  avisosErrorNavegador:
+    "This browser doesn't allow notifications. If you use Brave, turn on \"Use Google services for push messaging\" in Settings → Privacy and security. They don't work in incognito windows either. Otherwise, try Chrome, Edge or Firefox.",
+  avisosErrorRecargar: "The page wasn't fully ready. Reload it and try again.",
   ayer: "Yesterday",
   abrirChat: "Open the chat",
   abrirChatNoLeidos: (n: number) => `Open the chat (${n} new ${n === 1 ? "message" : "messages"})`,

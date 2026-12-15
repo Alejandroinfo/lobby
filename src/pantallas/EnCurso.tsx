@@ -5,7 +5,8 @@
 import { IconoJuego } from "../datos/iconos";
 import { useEffect, useState } from "react";
 import { juegoPorId } from "../datos/catalogo";
-import { activarAvisos, desactivarAvisos, estadoAvisos, type EstadoAvisos } from "../firebase/avisos";
+import { activarAvisos, desactivarAvisos, ErrorAvisos, estadoAvisos, type EstadoAvisos } from "../firebase/avisos";
+import { anotarErrorTecnico } from "../reportes/errores";
 import { conLlave } from "../firebase/llaveJuego";
 import { enlaceDePartida } from "../firebase/partidas";
 import type { Perfil } from "../firebase/tipos";
@@ -98,6 +99,24 @@ export function TarjetaAvisos({ uid, enPerfil = false }: { uid: string; enPerfil
   useEffect(() => {
     estadoAvisos().then(setEstado, () => setEstado("sin-soporte"));
   }, []);
+  // Tiene que estar antes de los «return» de abajo: la franja del inicio lo usa, y si se declaraba
+  // después, al tocar «Activar» saltaba un error («Cannot access 'cambiar' before initialization»).
+  const cambiar = async (activar: boolean) => {
+    setOcupado(true);
+    setError("");
+    try {
+      setEstado(activar ? await activarAvisos(uid, idioma) : await desactivarAvisos(uid));
+    } catch (e) {
+      console.warn(e);
+      // Se guarda para «Reportar un problema» y se explica qué hacer según el motivo.
+      const motivo = e instanceof ErrorAvisos ? e.motivo : "otro";
+      const detalle = e instanceof ErrorAvisos ? e.detalle : String((e as Error)?.message ?? e);
+      anotarErrorTecnico(`Avisos (${motivo}): ${detalle}`);
+      setError(motivo === "navegador" ? t.avisosErrorNavegador : motivo === "sin-preparar" ? t.avisosErrorRecargar : `${t.avisosError} (${detalle.slice(0, 80)})`);
+    } finally {
+      setOcupado(false);
+    }
+  };
   if (!estado || estado === "sin-soporte") return null;
   if (estado === "activos" && !enPerfil) return null;
   // En el inicio, una franja delgada que se puede cerrar (vuelve a ofrecerse a las dos semanas).
@@ -120,18 +139,6 @@ export function TarjetaAvisos({ uid, enPerfil = false }: { uid: string; enPerfil
     );
   }
 
-  const cambiar = async (activar: boolean) => {
-    setOcupado(true);
-    setError("");
-    try {
-      setEstado(activar ? await activarAvisos(uid, idioma) : await desactivarAvisos(uid));
-    } catch (e) {
-      console.warn(e);
-      setError(t.avisosError);
-    } finally {
-      setOcupado(false);
-    }
-  };
 
   return (
     <section className="tarjeta tarjeta-avisos" aria-labelledby="t-avisos">
