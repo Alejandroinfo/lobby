@@ -1,3 +1,4 @@
+import { varianteSolo } from "../datos/catalogo";
 import { esApp } from "../pwa";
 import { conLlave } from "../firebase/llaveJuego";
 import { presenciaAlJugar } from "../firebase/amigos";
@@ -69,13 +70,14 @@ export function CrearPartida({ juego, sala, uid, alCerrar }: Props) {
   // Si no hay nadie más en la sala y el juego se puede jugar solo, se empieza por ahí.
   const [solo, setSolo] = useState(() => Boolean(juego.solo) && Object.keys(sala.miembros ?? {}).filter((u) => u !== uid).length === 0);
   const [nivel, setNivel] = useState<"hard" | "easy">(juego.solo?.niveles[0]?.id ?? "hard");
+  const [rivales, setRivales] = useState(juego.solo?.rivales?.[0] ?? 1);
   const yo = (sala.miembros ?? {})[uid];
 
   const jugarSolo = async () => {
     setError("");
     setEnviando(true);
     try {
-      await abrirPartidaSolo(sala.codigo, { uid, nombre: yo?.nombre ?? "" }, juego, variante, nivel, idioma);
+      await abrirPartidaSolo(sala.codigo, { uid, nombre: yo?.nombre ?? "" }, juego, varianteSolo(juego, variante, rivales), nivel, idioma);
       alCerrar();
     } catch (err) {
       console.error(err);
@@ -191,6 +193,16 @@ export function CrearPartida({ juego, sala, uid, alCerrar }: Props) {
             <p className="suave">
               {t.rival}: <strong>{idioma === "en" ? juego.solo.niveles[0].en : juego.solo.niveles[0].es}</strong>
             </p>
+          )}
+          {(juego.solo.rivales?.length ?? 0) > 1 && (
+            <>
+              <label htmlFor="rivales">{t.contraCuantos}</label>
+              <select id="rivales" value={rivales} onChange={(e) => setRivales(Number(e.target.value))}>
+                {juego.solo.rivales!.map((n) => (
+                  <option key={n} value={n}>{t.ordenadores(n)}</option>
+                ))}
+              </select>
+            </>
           )}
           <p className="suave chico-texto">{t.soloTexto}</p>
           {error && <p className="error">{error}</p>}

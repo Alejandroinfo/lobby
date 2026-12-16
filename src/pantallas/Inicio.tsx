@@ -2,7 +2,7 @@ import { IconoJuego, colorDe } from "../datos/iconos";
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { codigoValido, crearSala, guardarPerfil, LARGO_CODIGO, normalizarCodigo } from "../firebase/salas";
 import { crearPartida } from "../firebase/partidas";
-import { JUEGOS, type Juego } from "../datos/catalogo";
+import { JUEGOS, type Juego, varianteSolo } from "../datos/catalogo";
 import { EnlaceReportar } from "./Reportar";
 import { abrirPartidaSolo } from "./CrearPartida";
 import { AvisoProximamente } from "./Proximamente";
@@ -98,13 +98,13 @@ export function Inicio({ uid, usuario, nombre, setNombre, perfil }: Props) {
   };
 
   // Partida rápida en solitario: sala nueva + partida contra la máquina; el juego se abre ya.
-  const rapidaSolo = async (juego: Juego) => {
+  const rapidaSolo = async (juego: Juego, rivales?: number) => {
     setErrorCrear("");
     setCreando(juego.id);
     setEligiendo(null);
     const sala = crearSala(uid, nombre, t.salaDe(nombre));
     try {
-      await abrirPartidaSolo(sala, { uid, nombre }, juego, juego.variantes[0]?.id ?? null, juego.solo?.niveles[0]?.id ?? "hard", idioma);
+      await abrirPartidaSolo(sala, { uid, nombre }, juego, varianteSolo(juego, juego.variantes[0]?.id ?? null, rivales), juego.solo?.niveles[0]?.id ?? "hard", idioma);
       irA({ pantalla: "sala", codigo: await sala });
     } catch (err) {
       setErrorCrear(t.errorCrearSala);
@@ -285,7 +285,7 @@ export function Inicio({ uid, usuario, nombre, setNombre, perfil }: Props) {
           juego={eligiendo}
           alCerrar={() => setEligiendo(null)}
           conOtros={() => rapida(eligiendo)}
-          solo={eligiendo.solo ? () => rapidaSolo(eligiendo) : null}
+          solo={eligiendo.solo ? (rivales) => rapidaSolo(eligiendo, rivales) : null}
           local={JUEGOS_LOCALES.some((l) => l.id === eligiendo.id) ? () => abrirEnEsteCelular(eligiendo.id, idioma) : null}
         />
       )}
@@ -298,7 +298,7 @@ export function Inicio({ uid, usuario, nombre, setNombre, perfil }: Props) {
 }
 
 /** ¿Cómo quieres jugar? Con otras personas (enlace), solo contra la máquina o en este celular. */
-function ElegirModo(props: { juego: Juego; alCerrar: () => void; conOtros: () => void; solo: (() => void) | null; local: (() => void) | null }) {
+function ElegirModo(props: { juego: Juego; alCerrar: () => void; conOtros: () => void; solo: ((rivales?: number) => void) | null; local: (() => void) | null }) {
   const { juego, alCerrar, conOtros, solo, local } = props;
   const { t, idioma } = useIdioma();
   const ref = useRef<HTMLDialogElement>(null);
@@ -333,8 +333,25 @@ function ElegirModo(props: { juego: Juego; alCerrar: () => void; conOtros: () =>
             <small>{t.modoConOtrosTexto(juego.jugadores.min, juego.jugadores.max)}</small>
           </span>
         </button>
-        {solo && (
-          <button className="modo" onClick={solo}>
+        {/* Con varios ordenadores posibles: se elige cuántos y se empieza con ese toque. */}
+        {solo && (juego.solo?.rivales?.length ?? 0) > 1 && (
+          <div className="modo modo-rivales" role="group" aria-labelledby="t-contra-cuantos">
+            <span aria-hidden="true">🤖</span>
+            <span>
+              <strong id="t-contra-cuantos">{t.modoSolo}</strong>
+              <small>{t.contraCuantos}</small>
+              <span className="chips-rivales">
+                {juego.solo!.rivales!.map((n) => (
+                  <button key={n} type="button" className="secundario chico" onClick={() => solo(n)}>
+                    {t.ordenadores(n)}
+                  </button>
+                ))}
+              </span>
+            </span>
+          </div>
+        )}
+        {solo && (juego.solo?.rivales?.length ?? 0) <= 1 && (
+          <button className="modo" onClick={() => solo()}>
             <span aria-hidden="true">🤖</span>
             <span>
               <strong>{t.modoSolo}</strong>

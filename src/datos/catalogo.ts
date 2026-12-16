@@ -34,7 +34,14 @@ export interface Juego {
   /** false si el juego no avisa el resultado solo (quien organiza marca "Terminar partida"). */
   informaResultado?: boolean;
   /** Si se puede jugar solo contra la máquina, y con qué niveles (el primero es el predeterminado). */
-  solo?: { niveles: { id: "hard" | "easy"; es: string; en: string }[] };
+  solo?: {
+    niveles: { id: "hard" | "easy"; es: string; en: string }[];
+    /**
+     * Si se puede jugar contra varios ordenadores, cuántos se pueden elegir (p. ej. [1, 2, 3]).
+     * Se manda al juego como variante «rivales-N» (ver varianteSolo).
+     */
+    rivales?: number[];
+  };
   /** Si el juego tiene retos en solitario con semilla (reto del día y retos entre amigos). */
   retos?: { variante: string; dificultad: "hard" | "easy"; puntaje: { es: string; en: string } };
   /** Condecoraciones que el juego puede otorgar (id → icono y nombre). */
@@ -141,7 +148,8 @@ export const JUEGOS: Juego[] = [
     },
     url: env.VITE_URL_ASTROLABE ?? "https://astrolabebg.vercel.app/",
     // Un solo ordenador: sin elegir nivel.
-    solo: { niveles: [{ id: "hard", es: "Ordenador", en: "Computer" }] },
+    // 16 dic: contra 1, 2 o 3 ordenadores (el juego admite de 2 a 4 en la mesa).
+    solo: { niveles: [{ id: "hard", es: "Ordenador", en: "Computer" }], rivales: [1, 2, 3] },
     retos: {
       variante: "",
       dificultad: "hard",
@@ -276,3 +284,16 @@ export function logroPorClave(clave: string): Logro | null {
 export const ORIGENES_JUEGOS = new Set(
   JUEGOS.filter((j) => j.url).map((j) => new URL(j.url).origin),
 );
+
+/** La variante con la que se abre una partida en solitario: con varios ordenadores, «rivales-N». */
+export function varianteSolo(juego: Juego, variante: string | null, rivales?: number): string | null {
+  if (!juego.solo?.rivales?.length) return variante;
+  const n = rivales && juego.solo.rivales.includes(rivales) ? rivales : juego.solo.rivales[0];
+  return `rivales-${n}`;
+}
+
+/** Cuántos ordenadores dice una variante «rivales-N» (para repetir la misma partida). */
+export function rivalesDeVariante(variante: string | null | undefined): number | undefined {
+  const m = /^rivales-(\d)$/.exec(variante ?? "");
+  return m ? Number(m[1]) : undefined;
+}

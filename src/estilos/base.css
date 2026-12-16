@@ -949,3 +949,8 @@ button.chico { padding: 0.25rem 0.6rem; font-size: 0.8rem; }
 .chip-sala { background: var(--fondo); border: 1px solid var(--linea); color: var(--tinta); border-radius: 999px;
   padding: 0.3rem 0.8rem; font-size: 0.9rem; max-width: 14rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chip-sala:hover { border-color: var(--acento); }
+
+/* Elegir cuántos ordenadores (16 dic) */
+.modo-rivales { cursor: default; }
+.modo-rivales:hover { transform: none; }
+.chips-rivales { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem; }
