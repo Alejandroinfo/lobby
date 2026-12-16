@@ -111,7 +111,7 @@ export const JUEGOS: Juego[] = [
     id: "astrolabe",
     // Antes «Astrolabe» (el id se queda igual: lo usan las partidas, el historial y los récords).
     nombre: "Home Sweet Orbit",
-    descripcion: "El perro se escondió en el barrio: pasea, toca timbres y junta pistas para descubrir en qué casa está. Para toda la familia (5+).",
+    descripcion: "Se escaparon los perros de todos y cada niño busca al suyo: pregunta a los vecinos, elige la casa y llama a tu perro antes de que se asuste. Para toda la familia (5+).",
     categoria: "listo",
     jugadores: { min: 2, max: 4 },
     duracion: "", // sin medir todavía: no se muestra (poner la mediana del panel cuando haya partidas)
@@ -125,16 +125,17 @@ export const JUEGOS: Juego[] = [
     preguntas: [
       // 13 dic: preguntas de «¿Dónde está el perro?».
       { id: "timbre-claro", texto: "¿Se entendió el timbre (la respuesta es solo un número)?", tipo: "si-no" },
-      { id: "elegir-pistas", texto: "Al descubrir, ¿fue fácil elegir las 6 pistas?", tipo: "si-no" },
+      // 16 dic: la historia nueva (cada uno busca a su perro; llamarlo pista a pista)
+      { id: "historia-clara", texto: "¿Se entendió la historia (cada uno busca a su perro y lo llama pista a pista)?", tipo: "si-no" },
       { id: "momento-deduccion", texto: "¿Hubo un momento de «¡ya lo vi!»? ¿Cuál?", tipo: "texto" },
     ],
     en: {
-      descripcion: "The dog is hiding in the neighbourhood: walk, ring doorbells and gather clues to find which house it's in. For the whole family (5+).",
+      descripcion: "Everyone's dogs ran off and each kid looks for theirs: ask the neighbours, pick the house and call your dog before it gets scared. For the whole family (5+).",
       duracion: "",
       variantes: { perro: "Where's the dog?", filas: "Previous version · the orbit in rows" },
       preguntas: {
         "timbre-claro": "Was the doorbell clear (the answer is just a number)?",
-        "elegir-pistas": "When revealing, was it easy to choose the 6 clues?",
+        "historia-clara": "Was the story clear (each kid looks for their dog and calls it clue by clue)?",
         "momento-deduccion": "Was there an \"I see it!\" moment? Which one?",
       },
     },
