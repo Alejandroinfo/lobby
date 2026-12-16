@@ -20,7 +20,8 @@ export function elegirParaRepetir(historial: EntradaHistorial[], enCurso: Set<st
   const vistas = new Set<string>();
   const lista: EntradaHistorial[] = [];
   for (const e of historial) {
-    if (e.tipo !== "partida" || !e.sala) continue;
+    // Las entradas viejas (antes de octubre) no traen la lista de jugadores: no se pueden repetir.
+    if (e.tipo !== "partida" || !e.sala || !Array.isArray(e.jugadores)) continue;
     const juego = juegoPorId(e.juego);
     if (!juego?.url || juego.categoria === "pronto") continue;
     const clave = `${e.sala}/${e.juego}`;
@@ -57,7 +58,7 @@ export function JugarOtraVez({ uid, nombre, enCurso }: { uid: string; nombre: st
     if (!juego) return;
     setError("");
     setCreando(e.id);
-    const otros = e.jugadores.filter((j) => j.uid !== uid);
+    const otros = e.jugadores.filter((j) => j && j.uid !== uid);
     try {
       if (!otros.length && juego.solo) {
         await abrirPartidaSolo(e.sala, { uid, nombre }, juego, e.variante, juego.solo.niveles[0]?.id ?? "hard", idioma);
@@ -82,7 +83,7 @@ export function JugarOtraVez({ uid, nombre, enCurso }: { uid: string; nombre: st
       <ul className="lista-en-curso lista-otra-vez">
         {lista.map((e) => {
           const juego = juegoPorId(e.juego)!;
-          const otros = e.jugadores.filter((j) => j.uid !== uid).map((j) => j.nombre);
+          const otros = e.jugadores.filter((j) => j && j.uid !== uid).map((j) => j.nombre);
           const resultado = e.empate ? t.otraVezEmpate : e.gano ? t.otraVezGanaste : t.otraVezPerdiste;
           return (
             <li key={e.id} style={{ "--juego": colorDe(e.juego) } as CSSProperties}>

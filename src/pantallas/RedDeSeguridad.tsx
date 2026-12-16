@@ -51,3 +51,22 @@ export class RedDeSeguridad extends Component<{ children: ReactNode }, { caida: 
     return this.state.caida ? <Caida /> : this.props.children;
   }
 }
+
+/**
+ * Para una sección del inicio: si falla al dibujarse (por ejemplo, un dato viejo con otro formato),
+ * se esconde esa sección y el resto de la pantalla sigue funcionando. El error queda anotado para
+ * «Reportar un problema».
+ */
+export class SeccionSegura extends Component<{ nombre: string; children: ReactNode }, { caida: boolean }> {
+  state = { caida: false };
+  static getDerivedStateFromError() {
+    return { caida: true };
+  }
+  componentDidCatch(error: unknown, info: ErrorInfo) {
+    console.error(error);
+    anotarErrorDePantalla(error, `Sección ${this.props.nombre}\n${info.componentStack ?? ""}`);
+  }
+  render() {
+    return this.state.caida ? null : this.props.children;
+  }
+}

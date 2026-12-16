@@ -13,6 +13,7 @@ import { FormNombre } from "./FormNombre";
 import { InstalarApp } from "./InstalarApp";
 import { PartidasEnCurso, TarjetaAvisos } from "./EnCurso";
 import { JugarOtraVez } from "./OtraVez";
+import { SeccionSegura } from "./RedDeSeguridad";
 import { MesasPorEmpezar, useMesasPorEmpezar } from "./PorEmpezar";
 import { Perfil } from "./Perfil";
 import { PanelAmigos } from "./Amigos";
@@ -142,7 +143,7 @@ export function Inicio({ uid, usuario, nombre, setNombre, perfil }: Props) {
   const avatar = perfil?.avatar ?? avatarPorDefecto(uid);
   // Para no ofrecer «otra partida» de algo que ya estás jugando en esa sala.
   const enCursoClaves = new Set([
-    ...Object.values(perfil?.enCurso ?? {}).map((e) => `${e.sala}/${e.juego}`),
+    ...Object.values(perfil?.enCurso ?? {}).filter(Boolean).map((e) => `${e.sala}/${e.juego}`),
     ...mesas.map((m) => `${m.sala}/${m.partida.juego}`),
   ]);
 
@@ -169,9 +170,15 @@ export function Inicio({ uid, usuario, nombre, setNombre, perfil }: Props) {
         <div className="inicio-principal">
           {/* 12 dic · Primero lo que ya estás jugando y lo que puedes repetir con la misma gente;
               después, empezar algo nuevo; las salas, al final y en poco espacio. */}
-          <PartidasEnCurso perfil={perfil} uid={uid} />
-          <MesasPorEmpezar mesas={mesas} uid={uid} />
-          <JugarOtraVez uid={uid} nombre={nombre} enCurso={enCursoClaves} />
+          <SeccionSegura nombre="Seguir jugando">
+            <PartidasEnCurso perfil={perfil} uid={uid} />
+          </SeccionSegura>
+          <SeccionSegura nombre="Mesas por empezar">
+            <MesasPorEmpezar mesas={mesas} uid={uid} />
+          </SeccionSegura>
+          <SeccionSegura nombre="Jugar otra vez">
+            <JugarOtraVez uid={uid} nombre={nombre} enCurso={enCursoClaves} />
+          </SeccionSegura>
           <section className="tarjeta jugar-ya" aria-labelledby="t-jugar-ya">
             <h2 id="t-jugar-ya">{t.aQueJugamos}</h2>
             <p className="suave chico-texto">{t.aQueJugamosNota}</p>

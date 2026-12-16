@@ -25,7 +25,7 @@ export interface MesaPorEmpezar {
 
 /** ¿Es una mesa sin lanzar en la que estoy (la organizo, o me invitaron y no dije que no)? */
 export function esMiMesaPorEmpezar(p: Partida, uid: string): boolean {
-  if (p.estado !== "invitando" || !juegoPorId(p.juego)) return false;
+  if (p.estado !== "invitando" || !juegoPorId(p.juego) || !p.invitados || typeof p.invitados !== "object") return false;
   if (p.anfitrion === uid) return true;
   const yo = p.invitados?.[uid];
   return !!yo && yo.respuesta !== "rechaza";
