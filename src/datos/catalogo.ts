@@ -146,8 +146,8 @@ export const JUEGOS: Juego[] = [
       variante: "",
       dificultad: "hard",
       puntaje: {
-        es: "«¿Dónde está el perro?» contra el ordenador, con el mismo mapa y las mismas pistas para todos. Tus puntos son los huesitos que juntas en las 4 rondas.",
-        en: "«Where's the dog?» against the computer, with the same map and the same clues for everyone. Your points are the bones you collect over the 4 rounds.",
+        es: "«¿Dónde está el perro?» contra el ordenador, con el mismo mapa y las mismas pistas para todos. Tus puntos son los huesitos que juntas en las 3 rondas.",
+        en: "«Where's the dog?» against the computer, with the same map and the same clues for everyone. Your points are the bones you collect over the 3 rounds.",
       },
     },
     logros: {
