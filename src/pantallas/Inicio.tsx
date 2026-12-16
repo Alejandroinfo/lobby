@@ -55,6 +55,17 @@ export function Inicio({ uid, usuario, nombre, setNombre, perfil }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [nombre, editando]);
 
+  // Va antes del «return» de cambiar el nombre: los hooks de React tienen que ser siempre los mismos
+  // (si no, al tocar ✏️ la pantalla se caía con «Rendered fewer hooks than expected»).
+  // Salas donde buscar mesas por empezar: las de este aparato y las de tus partidas en curso.
+  const salasParaMesas = (() => {
+    const m = new Map<string, string>();
+    for (const r of recientes) m.set(r.codigo, r.nombre);
+    for (const e of Object.values(perfil?.enCurso ?? {})) if (e && !m.has(e.sala)) m.set(e.sala, e.nombreSala);
+    return [...m].map(([codigo, nombre]) => ({ codigo, nombre }));
+  })();
+  const mesas = useMesasPorEmpezar(uid, salasParaMesas);
+
   if (!nombre || editando) {
     return (
       <main className="inicio">
@@ -130,14 +141,6 @@ export function Inicio({ uid, usuario, nombre, setNombre, perfil }: Props) {
 
   const avatar = perfil?.avatar ?? avatarPorDefecto(uid);
   // Para no ofrecer «otra partida» de algo que ya estás jugando en esa sala.
-  // Salas donde buscar mesas por empezar: las de este aparato y las de tus partidas en curso.
-  const salasParaMesas = (() => {
-    const m = new Map<string, string>();
-    for (const r of recientes) m.set(r.codigo, r.nombre);
-    for (const e of Object.values(perfil?.enCurso ?? {})) if (e && !m.has(e.sala)) m.set(e.sala, e.nombreSala);
-    return [...m].map(([codigo, nombre]) => ({ codigo, nombre }));
-  })();
-  const mesas = useMesasPorEmpezar(uid, salasParaMesas);
   const enCursoClaves = new Set([
     ...Object.values(perfil?.enCurso ?? {}).map((e) => `${e.sala}/${e.juego}`),
     ...mesas.map((m) => `${m.sala}/${m.partida.juego}`),
